@@ -279,6 +279,7 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 		panelDom.classList.add("float-panel-closed");
 	});
 }
+setClickOutsideToClose("lang-panel", ["lang-panel", "lang-switch"])
 setClickOutsideToClose("nav-menu-panel", ["nav-menu-panel", "nav-menu-switch"])
 setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-switch"])
 

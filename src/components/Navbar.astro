@@ -62,17 +62,49 @@ const restName = titleParts.slice(1).join(" ");
             <!-- Search -->
             <Search client:only="svelte"></Search>
 
-            <!-- Bilingual Language Switcher (Default: EN -> toggle EN / 中文) -->
-            <button
-                aria-label="Toggle Language (English / 中文)"
-                title="Switch Language / 切换语言"
-                class="btn-plain scale-animation rounded-md h-9 px-2.5 text-sm font-medium active:scale-95 gap-1"
-                id="lang-switch"
-            >
-                <Icon name="material-symbols:translate-rounded" class="text-[1.15rem]"></Icon>
-                <span data-i18n-lang="en" class="leading-none">中文</span>
-                <span data-i18n-lang="zh" class="leading-none">EN</span>
-            </button>
+            <!-- Bilingual Language Switcher Dropdown (Default: EN) -->
+            <div class="relative z-50" id="lang-switch-wrapper">
+                <button
+                    aria-label="Language Menu"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    title="Language / 语言"
+                    class="btn-plain scale-animation rounded-md h-9 px-2.5 text-sm font-medium active:scale-95 gap-1"
+                    id="lang-switch"
+                >
+                    <Icon name="material-symbols:translate-rounded" class="text-[1.15rem]"></Icon>
+                    <span data-i18n-lang="en" class="leading-none">EN</span>
+                    <span data-i18n-lang="zh" class="leading-none">中文</span>
+                    <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-[1rem] opacity-60 -mr-0.5"></Icon>
+                </button>
+
+                <div id="lang-panel" role="menu" class="absolute transition float-panel-closed top-9 right-0 pt-3">
+                    <div class="card-base float-panel p-1.5 min-w-[9.5rem]">
+                        <button
+                            type="button"
+                            role="menuitemradio"
+                            data-set-lang="en"
+                            class="lang-option flex transition whitespace-nowrap items-center !justify-between w-full btn-plain scale-animation rounded-md h-9 px-3 text-sm font-medium active:scale-95 mb-0.5"
+                        >
+                            <span>English</span>
+                            <span data-i18n-lang="en" class="ml-3 shrink-0 inline-flex items-center text-[var(--primary)]">
+                                <Icon name="material-symbols:check-rounded" class="text-[1.1rem]"></Icon>
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            role="menuitemradio"
+                            data-set-lang="zh"
+                            class="lang-option flex transition whitespace-nowrap items-center !justify-between w-full btn-plain scale-animation rounded-md h-9 px-3 text-sm font-medium active:scale-95"
+                        >
+                            <span>简体中文</span>
+                            <span data-i18n-lang="zh" class="ml-3 shrink-0 inline-flex items-center text-[var(--primary)]">
+                                <Icon name="material-symbols:check-rounded" class="text-[1.1rem]"></Icon>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <!-- Light / Dark Theme Switch -->
             <LightDarkSwitch client:only="svelte"></LightDarkSwitch>
@@ -92,6 +124,17 @@ const restName = titleParts.slice(1).join(" ");
         color: var(--primary);
         font-weight: 600;
     }
+    html[data-lang="en"] .lang-option[data-set-lang="en"],
+    html[data-lang="zh"] .lang-option[data-set-lang="zh"] {
+        color: var(--primary);
+        font-weight: 600;
+    }
+    html[data-lang="en"] .lang-option[data-set-lang="en"]::before,
+    html[data-lang="zh"] .lang-option[data-set-lang="zh"]::before {
+        transform: scale(1);
+        opacity: 1;
+        background-color: var(--btn-plain-bg-hover);
+    }
 </style>
 
 <script>
@@ -106,22 +149,69 @@ function updateActiveNavLinks() {
     });
 }
 
-function toggleLanguage() {
-    const current = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
-    const next = current === 'en' ? 'zh' : 'en';
+function setLanguage(next: 'en' | 'zh') {
     document.documentElement.setAttribute('data-lang', next);
     document.documentElement.setAttribute('lang', next === 'zh' ? 'zh-CN' : 'en');
     localStorage.setItem('lang', next);
     document.dispatchEvent(new CustomEvent('langchange', { detail: next }));
+    updateLangAriaState(next);
+}
+
+function updateLangAriaState(activeLang: 'en' | 'zh') {
+    document.querySelectorAll<HTMLButtonElement>('.lang-option[data-set-lang]').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-set-lang') === activeLang;
+        btn.setAttribute('aria-checked', String(isSelected));
+    });
 }
 
 function loadButtonScript() {
+    const langWrapper = document.getElementById("lang-switch-wrapper");
     const langBtn = document.getElementById("lang-switch");
-    if (langBtn) {
+    const langPanel = document.getElementById("lang-panel");
+
+    const openLangPanel = () => {
+        langPanel?.classList.remove("float-panel-closed");
+        langBtn?.setAttribute("aria-expanded", "true");
+    };
+    const closeLangPanel = () => {
+        langPanel?.classList.add("float-panel-closed");
+        langBtn?.setAttribute("aria-expanded", "false");
+    };
+
+    if (langBtn && langPanel) {
         langBtn.onclick = function () {
-            toggleLanguage();
+            const isClosed = langPanel.classList.contains("float-panel-closed");
+            if (isClosed) {
+                openLangPanel();
+            } else {
+                closeLangPanel();
+            }
         };
+
+        if (langWrapper) {
+            langWrapper.addEventListener("mouseenter", () => {
+                if (window.matchMedia("(hover: hover)").matches) {
+                    openLangPanel();
+                }
+            });
+            langWrapper.addEventListener("mouseleave", () => {
+                if (window.matchMedia("(hover: hover)").matches) {
+                    closeLangPanel();
+                }
+            });
+        }
     }
+
+    document.querySelectorAll<HTMLButtonElement>('.lang-option[data-set-lang]').forEach((btn) => {
+        btn.onclick = () => {
+            const target = btn.getAttribute('data-set-lang') === 'zh' ? 'zh' : 'en';
+            setLanguage(target);
+            closeLangPanel();
+        };
+    });
+
+    const initialLang = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+    updateLangAriaState(initialLang);
 
     const menuBtn = document.getElementById("nav-menu-switch");
     if (menuBtn) {
