@@ -9,7 +9,7 @@ draft: false
 lang: zh_CN
 ---
 
-你好，我是 **Jackie Ni**，欢迎来到我的个人博客！
+你好，我是 **倪嘉棋**，欢迎来到我的个人博客！
 
 这个博客基于 [Astro](https://astro.build/) 和 [Fuwari](https://github.com/saicaca/fuwari) 主题构建，并通过 GitHub Actions 自动部署到 GitHub Pages。
 

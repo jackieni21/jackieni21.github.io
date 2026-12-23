@@ -29,8 +29,11 @@ const restName = titleParts.slice(1).join(" ");
         "relative max-w-[var(--page-width)] h-16 mx-auto flex items-center justify-between px-5 md:px-6"]}>
         <!-- al-folio inspired site brand -->
         <a href={url('/')} class="group flex items-center text-lg md:text-xl tracking-tight text-black/90 dark:text-white/90 hover:text-[var(--primary)] dark:hover:text-[var(--primary)] transition">
-            <span class="font-bold">{firstName}</span>
-            {restName && <span class="font-normal ml-1 text-black/75 dark:text-white/75 group-hover:text-[var(--primary)] transition">{restName}</span>}
+            <span data-i18n-lang="en" class="inline-flex items-center">
+                <span class="font-bold">{firstName}</span>
+                {restName && <span class="font-normal ml-1 text-black/75 dark:text-white/75 group-hover:text-[var(--primary)] transition">{restName}</span>}
+            </span>
+            <span data-i18n-lang="zh" class="font-bold">倪嘉棋</span>
         </a>
 
         <!-- Desktop Navigation Links + Right Utility Controls -->
