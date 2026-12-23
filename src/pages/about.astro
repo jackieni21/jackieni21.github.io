@@ -2,11 +2,12 @@
 import ImageWrapper from "@components/misc/ImageWrapper.astro";
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "../config";
+import { educationList } from "../data/projects";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { url } from "../utils/url-utils";
 ---
 
-<MainGridLayout title="About" description="About Jackie Ni.">
+<MainGridLayout title="About" description="About Jackie Ni (倪嘉棋) — M.S. Student in Computer Science & Technology.">
     <article class="space-y-10">
         <!-- Header & Bio -->
         <section class="flex flex-col-reverse md:flex-row gap-8 items-start justify-between">
@@ -17,24 +18,24 @@ import { url } from "../utils/url-utils";
                         <span data-i18n-lang="zh">关于我</span>
                     </h1>
                     <p class="text-base text-[var(--primary)] font-medium">
-                        <span data-i18n-lang="en">Jackie Ni &middot; Builder &amp; Learner</span>
-                        <span data-i18n-lang="zh">倪嘉棋 &middot; 探索者与构建者</span>
+                        <span data-i18n-lang="en">Jackie Ni &middot; M.S. Student in Computer Science &amp; Technology</span>
+                        <span data-i18n-lang="zh">倪嘉棋 &middot; 计算机科学与技术硕士在读</span>
                     </p>
                 </div>
 
                 <div class="space-y-3 text-75 leading-7">
                     <p data-i18n-lang="en">
-                        Hello! I'm <strong>Jackie Ni</strong>. This website is my digital home for sharing projects, technical notes, and reflections.
+                        Hello! I'm <strong>Jackie Ni</strong>, currently pursuing a Master's degree in Computer Science and Technology at <strong>Huzhou Normal University</strong>, after completing my B.Eng. in Network Engineering at <strong>Yuncheng University</strong>.
                     </p>
                     <p data-i18n-lang="en">
-                        I enjoy exploring modern web engineering, AI workflows, and clean software design. Feel free to browse my <a href={url('/projects/')} class="text-[var(--primary)] link-underline">projects</a> or connect with me on GitHub.
+                        I am passionate about building reliable AI agent runtimes, asynchronous system protocols, and developer tooling on Linux. You can explore my flagship project <a href={url('/projects/')} class="text-[var(--primary)] link-underline">KamaClaude</a> or reach out via email or GitHub.
                     </p>
 
                     <p data-i18n-lang="zh">
-                        你好，我是 <strong>倪嘉棋</strong>。这里是我的个人主页与博客，用来记录项目实践、技术笔记与日常思考。
+                        你好，我是<strong>倪嘉棋</strong>。目前在<strong>湖州师范大学</strong>攻读计算机科学与技术硕士学位，本科就读于<strong>运城学院</strong>网络工程专业。
                     </p>
                     <p data-i18n-lang="zh">
-                        我热衷于探索现代 Web 开发、AI 工具链与简洁优雅的软件工程设计。欢迎查看我的<a href={url('/projects/')} class="text-[var(--primary)] link-underline">项目列表</a>，或者在 GitHub 上与我交流。
+                        我专注于构建可靠的 AI Agent 运行时系统、异步通信协议以及 Linux 平台下的系统工程实践。欢迎在<a href={url('/projects/')} class="text-[var(--primary)] link-underline">项目页</a>了解我的代表作 KamaClaude，也欢迎通过邮件或 GitHub 与我交流。
                     </p>
                 </div>
             </div>
@@ -46,53 +47,86 @@ import { url } from "../utils/url-utils";
             </div>
         </section>
 
+        <!-- Education -->
+        <section>
+            <h2 class="academic-section-title">
+                <span data-i18n-lang="en">Education</span>
+                <span data-i18n-lang="zh">教育背景</span>
+            </h2>
+            <div class="space-y-4">
+                {educationList.map((edu) => (
+                    <div>
+                        <div class="font-semibold text-90">
+                            <span data-i18n-lang="en">{edu.school}</span>
+                            <span data-i18n-lang="zh">{edu.schoolZh}</span>
+                            <span class="font-normal text-sm text-50 ml-2">
+                                <span data-i18n-lang="en">{edu.location}</span>
+                                <span data-i18n-lang="zh">{edu.locationZh}</span>
+                            </span>
+                        </div>
+                        <div class="text-sm text-75 mt-0.5">
+                            <span data-i18n-lang="en">{edu.degree}</span>
+                            <span data-i18n-lang="zh">{edu.degreeZh}</span>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </section>
+
         <!-- Focus Areas -->
         <section>
             <h2 class="academic-section-title">
                 <span data-i18n-lang="en">Interests &amp; Focus</span>
-                <span data-i18n-lang="zh">关注方向</span>
+                <span data-i18n-lang="zh">研究与工程兴趣</span>
             </h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="card-base p-4">
                     <div class="font-semibold text-90 mb-1">
-                        <span data-i18n-lang="en">Software Engineering</span>
-                        <span data-i18n-lang="zh">软件工程</span>
+                        <span data-i18n-lang="en">AI Coding Agents</span>
+                        <span data-i18n-lang="zh">AI 编程智能体</span>
                     </div>
                     <p class="text-sm text-75 leading-relaxed">
-                        <span data-i18n-lang="en">Building fast, maintainable web applications and clean developer tools.</span>
-                        <span data-i18n-lang="zh">构建高性能、易维护的 Web 应用与简洁实用的开发工具。</span>
+                        <span data-i18n-lang="en">Agent execution loops, tool security sandboxes, tiered memory, and context compaction.</span>
+                        <span data-i18n-lang="zh">Agent 执行循环、工具安全沙箱、分层记忆管理与长程上下文压缩。</span>
                     </p>
                 </div>
                 <div class="card-base p-4">
                     <div class="font-semibold text-90 mb-1">
-                        <span data-i18n-lang="en">AI &amp; Agents</span>
-                        <span data-i18n-lang="zh">AI 与智能体</span>
+                        <span data-i18n-lang="en">Systems &amp; Protocols</span>
+                        <span data-i18n-lang="zh">系统架构与协议</span>
                     </div>
                     <p class="text-sm text-75 leading-relaxed">
-                        <span data-i18n-lang="en">Exploring practical LLM workflows, automation, and human-AI collaboration.</span>
-                        <span data-i18n-lang="zh">探索大模型工作流、自动化工具与高效的人机协同方式。</span>
+                        <span data-i18n-lang="en">Async dual-process daemons, JSON-RPC 2.0, MCP clients, and typed Python engineering on Linux.</span>
+                        <span data-i18n-lang="zh">双进程异步守护服务、JSON-RPC 2.0、MCP 协议接入与 Linux 下的严格类型工程实践。</span>
                     </p>
                 </div>
                 <div class="card-base p-4">
                     <div class="font-semibold text-90 mb-1">
-                        <span data-i18n-lang="en">Writing &amp; Sharing</span>
-                        <span data-i18n-lang="zh">写作与分享</span>
+                        <span data-i18n-lang="en">Modeling &amp; Algorithms</span>
+                        <span data-i18n-lang="zh">数学建模与算法</span>
                     </div>
                     <p class="text-sm text-75 leading-relaxed">
-                        <span data-i18n-lang="en">Documenting lessons learned, tutorials, and open-source notes in public.</span>
-                        <span data-i18n-lang="zh">以公开写作沉淀学习笔记、技术总结与开源实践。</span>
+                        <span data-i18n-lang="en">Problem formulation, algorithmic optimization, and competitive programming experience.</span>
+                        <span data-i18n-lang="zh">复杂问题抽象建模、算法优化求解及程序设计竞赛实践。</span>
                     </p>
                 </div>
             </div>
         </section>
 
-        <!-- Links / Contact -->
+        <!-- Contact -->
         <section>
             <h2 class="academic-section-title">
-                <span data-i18n-lang="en">Connect</span>
+                <span data-i18n-lang="en">Contact</span>
                 <span data-i18n-lang="zh">联系方式</span>
             </h2>
             <div class="flex flex-wrap items-center gap-3">
+                <a
+                    href="mailto:chinanijiaqi@gmail.com"
+                    class="btn-regular rounded-md px-4 h-10 gap-2 text-sm font-medium active:scale-95"
+                >
+                    <Icon name="fa6-regular:envelope" class="text-base"></Icon>
+                    <span>chinanijiaqi@gmail.com</span>
+                </a>
                 <a
                     href="https://github.com/jackieni21"
                     target="_blank"
@@ -101,14 +135,6 @@ import { url } from "../utils/url-utils";
                 >
                     <Icon name="fa6-brands:github" class="text-lg"></Icon>
                     <span>GitHub (@jackieni21)</span>
-                </a>
-                <a
-                    href={url('/rss.xml')}
-                    target="_blank"
-                    class="btn-regular rounded-md px-4 h-10 gap-2 text-sm font-medium active:scale-95"
-                >
-                    <Icon name="fa6-solid:rss" class="text-sm"></Icon>
-                    <span>RSS Feed</span>
                 </a>
             </div>
         </section>

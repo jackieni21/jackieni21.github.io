@@ -9,7 +9,7 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "Jackie Ni",
-	subtitle: "Hello! I'm Jackie Ni.",
+	subtitle: "M.S. Student in Computer Science & Technology",
 	lang: "en", // Default language: English (users can toggle EN / 中文 in the navbar)
 	themeColor: {
 		hue: 210, // al-folio inspired refined academic cyan-blue
@@ -49,12 +49,17 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.jpg",
 	name: "Jackie Ni",
-	bio: "Hello! I'm Jackie Ni.",
+	bio: "M.S. Student in Computer Science and Technology at Huzhou Normal University.",
 	links: [
 		{
 			name: "GitHub",
 			icon: "fa6-brands:github",
 			url: "https://github.com/jackieni21",
+		},
+		{
+			name: "Email",
+			icon: "fa6-regular:envelope",
+			url: "mailto:chinanijiaqi@gmail.com",
 		},
 	],
 };

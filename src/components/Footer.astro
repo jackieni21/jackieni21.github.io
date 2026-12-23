@@ -9,23 +9,14 @@ const currentYear = new Date().getFullYear();
     <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-50">
         <div>
             &copy; <span id="copyright-year">{currentYear}</span>
-            <span data-i18n-lang="en">{profileConfig.name}. Powered by</span>
-            <span data-i18n-lang="zh">倪嘉棋。基于</span>
-            <a class="transition hover:text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://astro.build">Astro</a>
-            &amp;
-            <a class="transition hover:text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://github.com/saicaca/fuwari">Fuwari</a>
-            <span data-i18n-lang="en">(al-folio inspired).</span>
-            <span data-i18n-lang="zh">（al-folio 风格）。</span>
+            <span data-i18n-lang="en">{profileConfig.name}.</span>
+            <span data-i18n-lang="zh">倪嘉棋。</span>
         </div>
         <div class="flex items-center gap-3">
             <a class="transition hover:text-[var(--primary)]" href={url('/archive/')}>
                 <span data-i18n-lang="en">Archive</span>
                 <span data-i18n-lang="zh">归档</span>
             </a>
-            <span>&middot;</span>
-            <a class="transition hover:text-[var(--primary)]" target="_blank" href={url('rss.xml')}>RSS</a>
-            <span>&middot;</span>
-            <a class="transition hover:text-[var(--primary)]" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a>
         </div>
     </div>
 </footer>
