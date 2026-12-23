@@ -1,25 +1,116 @@
 ---
-
-import { getEntry, render } from "astro:content";
-import Markdown from "@components/misc/Markdown.astro";
-import I18nKey from "../i18n/i18nKey";
-import { i18n } from "../i18n/translation";
+import ImageWrapper from "@components/misc/ImageWrapper.astro";
+import { Icon } from "astro-icon/components";
+import { profileConfig } from "../config";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
-
-const aboutPost = await getEntry("spec", "about");
-
-if (!aboutPost) {
-	throw new Error("About page content not found");
-}
-
-const { Content } = await render(aboutPost);
+import { url } from "../utils/url-utils";
 ---
-<MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-9 py-6 relative w-full ">
-            <Markdown class="mt-2">
-                <Content />
-            </Markdown>
-        </div>
-    </div>
+
+<MainGridLayout title="About" description="About Jackie Ni.">
+    <article class="space-y-10">
+        <!-- Header & Bio -->
+        <section class="flex flex-col-reverse md:flex-row gap-8 items-start justify-between">
+            <div class="flex-1 space-y-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-90 mb-2">
+                        <span data-i18n-lang="en">About Me</span>
+                        <span data-i18n-lang="zh">关于我</span>
+                    </h1>
+                    <p class="text-base text-[var(--primary)] font-medium">
+                        <span data-i18n-lang="en">Jackie Ni &middot; Builder &amp; Learner</span>
+                        <span data-i18n-lang="zh">Jackie Ni &middot; 探索者与构建者</span>
+                    </p>
+                </div>
+
+                <div class="space-y-3 text-75 leading-7">
+                    <p data-i18n-lang="en">
+                        Hello! I'm <strong>Jackie Ni</strong>. This website is my digital home for sharing projects, technical notes, and reflections.
+                    </p>
+                    <p data-i18n-lang="en">
+                        I enjoy exploring modern web engineering, AI workflows, and clean software design. Feel free to browse my <a href={url('/projects/')} class="text-[var(--primary)] link-underline">projects</a> or connect with me on GitHub.
+                    </p>
+
+                    <p data-i18n-lang="zh">
+                        你好，我是 <strong>Jackie Ni</strong>。这里是我的个人主页与博客，用来记录项目实践、技术笔记与日常思考。
+                    </p>
+                    <p data-i18n-lang="zh">
+                        我热衷于探索现代 Web 开发、AI 工具链与简洁优雅的软件工程设计。欢迎查看我的<a href={url('/projects/')} class="text-[var(--primary)] link-underline">项目列表</a>，或者在 GitHub 上与我交流。
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-36 md:w-44 shrink-0">
+                <div class="rounded-lg overflow-hidden border border-[var(--line-divider)] shadow-sm">
+                    <ImageWrapper src={profileConfig.avatar || ""} alt="Portrait of Jackie Ni" class="w-full h-full object-cover"></ImageWrapper>
+                </div>
+            </div>
+        </section>
+
+        <!-- Focus Areas -->
+        <section>
+            <h2 class="academic-section-title">
+                <span data-i18n-lang="en">Interests &amp; Focus</span>
+                <span data-i18n-lang="zh">关注方向</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="card-base p-4">
+                    <div class="font-semibold text-90 mb-1">
+                        <span data-i18n-lang="en">Software Engineering</span>
+                        <span data-i18n-lang="zh">软件工程</span>
+                    </div>
+                    <p class="text-sm text-75 leading-relaxed">
+                        <span data-i18n-lang="en">Building fast, maintainable web applications and clean developer tools.</span>
+                        <span data-i18n-lang="zh">构建高性能、易维护的 Web 应用与简洁实用的开发工具。</span>
+                    </p>
+                </div>
+                <div class="card-base p-4">
+                    <div class="font-semibold text-90 mb-1">
+                        <span data-i18n-lang="en">AI &amp; Agents</span>
+                        <span data-i18n-lang="zh">AI 与智能体</span>
+                    </div>
+                    <p class="text-sm text-75 leading-relaxed">
+                        <span data-i18n-lang="en">Exploring practical LLM workflows, automation, and human-AI collaboration.</span>
+                        <span data-i18n-lang="zh">探索大模型工作流、自动化工具与高效的人机协同方式。</span>
+                    </p>
+                </div>
+                <div class="card-base p-4">
+                    <div class="font-semibold text-90 mb-1">
+                        <span data-i18n-lang="en">Writing &amp; Sharing</span>
+                        <span data-i18n-lang="zh">写作与分享</span>
+                    </div>
+                    <p class="text-sm text-75 leading-relaxed">
+                        <span data-i18n-lang="en">Documenting lessons learned, tutorials, and open-source notes in public.</span>
+                        <span data-i18n-lang="zh">以公开写作沉淀学习笔记、技术总结与开源实践。</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Links / Contact -->
+        <section>
+            <h2 class="academic-section-title">
+                <span data-i18n-lang="en">Connect</span>
+                <span data-i18n-lang="zh">联系方式</span>
+            </h2>
+            <div class="flex flex-wrap items-center gap-3">
+                <a
+                    href="https://github.com/jackieni21"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-regular rounded-md px-4 h-10 gap-2 text-sm font-medium active:scale-95"
+                >
+                    <Icon name="fa6-brands:github" class="text-lg"></Icon>
+                    <span>GitHub (@jackieni21)</span>
+                </a>
+                <a
+                    href={url('/rss.xml')}
+                    target="_blank"
+                    class="btn-regular rounded-md px-4 h-10 gap-2 text-sm font-medium active:scale-95"
+                >
+                    <Icon name="fa6-solid:rss" class="text-sm"></Icon>
+                    <span>RSS Feed</span>
+                </a>
+            </div>
+        </section>
+    </article>
 </MainGridLayout>

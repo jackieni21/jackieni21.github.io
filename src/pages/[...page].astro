@@ -1,23 +1,168 @@
 ---
+import ImageWrapper from "@components/misc/ImageWrapper.astro";
 import type { GetStaticPaths } from "astro";
+import { Icon } from "astro-icon/components";
 import Pagination from "../components/control/Pagination.astro";
 import PostPage from "../components/PostPage.astro";
+import { profileConfig } from "../config";
 import { PAGE_SIZE } from "../constants/constants";
+import { newsItems, projects } from "../data/projects";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
+import { url } from "../utils/url-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
 	return paginate(allBlogPosts, { pageSize: PAGE_SIZE });
 }) satisfies GetStaticPaths;
-// https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
 const { page } = Astro.props;
-
 const len = page.data.length;
+const isFirstPage = page.currentPage === 1;
+const featuredProjects = projects.filter((p) => p.featured).slice(0, 2);
 ---
 
 <MainGridLayout>
-    <PostPage page={page}></PostPage>
-    <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
+    {isFirstPage && (
+        <div class="space-y-12 mb-12">
+            <!-- al-folio inspired Profile Hero -->
+            <section class="flex flex-col-reverse md:flex-row gap-8 md:gap-10 items-start justify-between">
+                <div class="flex-1 space-y-4">
+                    <div>
+                        <h1 class="text-3xl md:text-[2.5rem] leading-tight tracking-tight text-90">
+                            <span class="font-bold">Jackie</span>
+                            <span class="font-light ml-1.5">Ni</span>
+                        </h1>
+                        <p class="mt-2 text-base text-50">
+                            <span data-i18n-lang="en">Hello! I'm Jackie Ni. Welcome to my personal website and notes.</span>
+                            <span data-i18n-lang="zh">你好，我是 Jackie Ni。欢迎来到我的个人主页与博客。</span>
+                        </p>
+                    </div>
+
+                    <div class="space-y-3 text-[0.98rem] text-75 leading-7">
+                        <p data-i18n-lang="en">
+                            This is my corner on the web where I document my projects, technical explorations, and ideas. Built with Astro and styled with a clean academic layout inspired by <a href="https://github.com/alshedivat/al-folio" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] link-underline">al-folio</a>.
+                        </p>
+                        <p data-i18n-lang="zh">
+                            这里是我记录个人项目、技术探索与思考的地方。站点基于 Astro 构建，整体采用参考 <a href="https://github.com/alshedivat/al-folio" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] link-underline">al-folio</a> 的极简学术风格。
+                        </p>
+                    </div>
+
+                    <!-- Quick Social & Navigation Actions -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a
+                            href="https://github.com/jackieni21"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn-regular rounded-md px-3.5 h-9 gap-2 text-sm font-medium active:scale-95"
+                        >
+                            <Icon name="fa6-brands:github" class="text-base"></Icon>
+                            <span>GitHub</span>
+                        </a>
+                        <a
+                            href={url('/projects/')}
+                            class="btn-plain rounded-md px-3.5 h-9 gap-1.5 text-sm font-medium border border-[var(--line-divider)] active:scale-95"
+                        >
+                            <span data-i18n-lang="en">Explore Projects</span>
+                            <span data-i18n-lang="zh">查看项目</span>
+                            <Icon name="material-symbols:arrow-forward-rounded" class="text-base"></Icon>
+                        </a>
+                        <a
+                            href={url('/about/')}
+                            class="btn-plain rounded-md px-3.5 h-9 text-sm font-medium border border-[var(--line-divider)] active:scale-95"
+                        >
+                            <span data-i18n-lang="en">About Me</span>
+                            <span data-i18n-lang="zh">关于我</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Portrait (al-folio signature profile box) -->
+                <div class="w-36 sm:w-44 md:w-52 shrink-0">
+                    <div class="rounded-lg overflow-hidden border border-[var(--line-divider)] shadow-sm">
+                        <ImageWrapper src={profileConfig.avatar || ""} alt="Profile photo of Jackie Ni" class="w-full h-full object-cover"></ImageWrapper>
+                    </div>
+                    <div class="mt-2 text-xs text-50 font-mono text-center md:text-left">
+                        <span data-i18n-lang="en">github.com/jackieni21</span>
+                        <span data-i18n-lang="zh">github.com/jackieni21</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- News / Updates (classic al-folio chronological table) -->
+            <section>
+                <h2 class="academic-section-title">
+                    <span data-i18n-lang="en">News</span>
+                    <span data-i18n-lang="zh">近期动态</span>
+                </h2>
+                <div class="space-y-2.5">
+                    {newsItems.map((item) => (
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6 text-sm">
+                            <span class="font-mono text-xs text-50 shrink-0 w-20">{item.date}</span>
+                            <p class="text-75 leading-relaxed">
+                                <span data-i18n-lang="en">{item.content}</span>
+                                <span data-i18n-lang="zh">{item.contentZh}</span>
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            <!-- Selected Projects Preview -->
+            {featuredProjects.length > 0 && (
+                <section>
+                    <div class="flex items-baseline justify-between border-b border-[var(--line-divider)] pb-2 mb-5">
+                        <h2 class="text-xl md:text-2xl font-semibold tracking-tight text-90">
+                            <span data-i18n-lang="en">Selected Projects</span>
+                            <span data-i18n-lang="zh">精选项目</span>
+                        </h2>
+                        <a href={url('/projects/')} class="text-sm text-[var(--primary)] hover:underline inline-flex items-center gap-1">
+                            <span data-i18n-lang="en">All projects</span>
+                            <span data-i18n-lang="zh">全部项目</span>
+                            <Icon name="material-symbols:chevron-right-rounded" class="text-base"></Icon>
+                        </a>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {featuredProjects.map((project) => (
+                            <a
+                                href={project.github || url('/projects/')}
+                                target={project.github ? "_blank" : null}
+                                rel={project.github ? "noopener noreferrer" : null}
+                                class="card-base p-5 block hover:border-[var(--primary)]/50 hover:shadow-sm transition group"
+                            >
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <h3 class="font-semibold text-90 group-hover:text-[var(--primary)] transition">
+                                        <span data-i18n-lang="en">{project.title}</span>
+                                        <span data-i18n-lang="zh">{project.titleZh}</span>
+                                    </h3>
+                                    <span class="text-xs font-mono text-50">{project.year}</span>
+                                </div>
+                                <p class="text-sm text-75 line-clamp-2 leading-relaxed mb-3">
+                                    <span data-i18n-lang="en">{project.description}</span>
+                                    <span data-i18n-lang="zh">{project.descriptionZh}</span>
+                                </p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    {project.tags.slice(0, 3).map((tag) => (
+                                        <span class="px-2 py-0.5 text-[11px] rounded bg-black/[0.04] dark:bg-white/[0.06] text-50">
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            </a>
+                        ))}
+                    </div>
+                </section>
+            )}
+        </div>
+    )}
+
+    <!-- Latest Posts Section -->
+    <section>
+        <h2 class="academic-section-title">
+            <span data-i18n-lang="en">Latest Posts</span>
+            <span data-i18n-lang="zh">最新文章</span>
+        </h2>
+        <PostPage page={page}></PostPage>
+        <Pagination class="mx-auto onload-animation mt-6" page={page} style={`animation-delay: calc(var(--content-delay) + ${len * 50}ms)`}></Pagination>
+    </section>
 </MainGridLayout>

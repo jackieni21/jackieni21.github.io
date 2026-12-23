@@ -1,6 +1,4 @@
 <script lang="ts">
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { url } from "@utils/url-utils.ts";
 import { onMount } from "svelte";
@@ -12,6 +10,7 @@ let result: SearchResult[] = [];
 let isSearching = false;
 let pagefindLoaded = false;
 let initialized = false;
+let lang: "en" | "zh" = "en";
 
 const fakeResult: SearchResult[] = [
 	{
@@ -21,13 +20,6 @@ const fakeResult: SearchResult[] = [
 		},
 		excerpt:
 			"Because the search cannot work in the <mark>dev</mark> environment.",
-	},
-	{
-		url: url("/"),
-		meta: {
-			title: "If You Want to Test the Search",
-		},
-		excerpt: "Try running <mark>npm build && npm preview</mark> instead.",
 	},
 ];
 
@@ -72,7 +64,6 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 			searchResults = fakeResult;
 		} else {
 			searchResults = [];
-			console.error("Pagefind is not available in production environment.");
 		}
 
 		result = searchResults;
@@ -87,42 +78,43 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 };
 
 onMount(() => {
+	lang = document.documentElement.getAttribute("data-lang") === "zh" ? "zh" : "en";
+	const handleLangChange = (e: Event) => {
+		const next = (e as CustomEvent).detail;
+		lang = next === "zh" ? "zh" : "en";
+	};
+	document.addEventListener("langchange", handleLangChange);
+
 	const initializeSearch = () => {
 		initialized = true;
 		pagefindLoaded =
 			typeof window !== "undefined" &&
 			!!window.pagefind &&
 			typeof window.pagefind.search === "function";
-		console.log("Pagefind status on init:", pagefindLoaded);
 		if (keywordDesktop) search(keywordDesktop, true);
 		if (keywordMobile) search(keywordMobile, false);
 	};
 
 	if (import.meta.env.DEV) {
-		console.log(
-			"Pagefind is not available in development mode. Using mock data.",
-		);
 		initializeSearch();
 	} else {
 		document.addEventListener("pagefindready", () => {
-			console.log("Pagefind ready event received.");
 			initializeSearch();
 		});
 		document.addEventListener("pagefindloaderror", () => {
-			console.warn(
-				"Pagefind load error event received. Search functionality will be limited.",
-			);
-			initializeSearch(); // Initialize with pagefindLoaded as false
+			initializeSearch();
 		});
 
-		// Fallback in case events are not caught or pagefind is already loaded by the time this script runs
 		setTimeout(() => {
 			if (!initialized) {
-				console.log("Fallback: Initializing search after timeout.");
 				initializeSearch();
 			}
-		}, 2000); // Adjust timeout as needed
+		}, 2000);
 	}
+
+	return () => {
+		document.removeEventListener("langchange", handleLangChange);
+	};
 });
 
 $: if (initialized && keywordDesktop) {
@@ -139,36 +131,35 @@ $: if (initialized && keywordMobile) {
 </script>
 
 <!-- search bar for desktop view -->
-<div id="search-bar" class="hidden lg:flex transition-all items-center h-11 mr-2 rounded-lg
-      bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
-      dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
+<div id="search-bar" class="hidden lg:flex transition-all items-center h-9 mr-1 rounded-md border border-[var(--line-divider)]
+      bg-black/[0.02] hover:bg-black/[0.04] focus-within:bg-black/[0.04]
+      dark:bg-white/[0.03] dark:hover:bg-white/[0.07] dark:focus-within:bg-white/[0.07]
 ">
-    <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
-           class="transition-all pl-10 text-sm bg-transparent outline-0
-         h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
+    <Icon icon="material-symbols:search" class="absolute text-[1.1rem] pointer-events-none ml-2.5 transition my-auto text-black/40 dark:text-white/40"></Icon>
+    <input placeholder={lang === "zh" ? "搜索" : "Search"} bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
+           class="transition-all pl-8 pr-2 text-sm bg-transparent outline-0
+         h-full w-28 focus:w-44 text-black/75 dark:text-white/75 placeholder:text-black/40 dark:placeholder:text-white/40"
     >
 </div>
 
 <!-- toggle btn for phone/tablet view -->
 <button on:click={togglePanel} aria-label="Search Panel" id="search-switch"
-        class="btn-plain scale-animation lg:!hidden rounded-lg w-11 h-11 active:scale-90">
-    <Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
+        class="btn-plain scale-animation lg:!hidden rounded-md w-9 h-9 active:scale-90">
+    <Icon icon="material-symbols:search" class="text-[1.2rem]"></Icon>
 </button>
 
 <!-- search panel -->
-<div id="search-panel" class="float-panel float-panel-closed search-panel absolute md:w-[30rem]
-top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
+<div id="search-panel" class="float-panel float-panel-closed search-panel absolute md:w-[26rem]
+top-[4.25rem] left-4 md:left-[unset] right-4 shadow-xl rounded-lg p-2">
 
     <!-- search bar inside panel for phone/tablet -->
-    <div id="search-bar-inside" class="flex relative lg:hidden transition-all items-center h-11 rounded-xl
-      bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
-      dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
+    <div id="search-bar-inside" class="flex relative lg:hidden transition-all items-center h-10 rounded-md border border-[var(--line-divider)]
+      bg-black/[0.02] dark:bg-white/[0.04]
   ">
-        <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input placeholder="Search" bind:value={keywordMobile}
-               class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
-               focus:w-60 text-black/50 dark:text-white/50"
+        <Icon icon="material-symbols:search" class="absolute text-[1.15rem] pointer-events-none ml-3 transition my-auto text-black/40 dark:text-white/40"></Icon>
+        <input placeholder={lang === "zh" ? "搜索文章..." : "Search posts..."} bind:value={keywordMobile}
+               class="pl-9 pr-3 absolute inset-0 text-sm bg-transparent outline-0
+               text-black/80 dark:text-white/80"
         >
     </div>
 
@@ -176,11 +167,11 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
     {#each result as item}
         <a href={item.url}
            class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block
-       rounded-xl text-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
-            <div class="transition text-90 inline-flex font-bold group-hover:text-[var(--primary)]">
-                {item.meta.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
+       rounded-md text-base px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
+            <div class="transition text-90 inline-flex font-semibold group-hover:text-[var(--primary)]">
+                {item.meta.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.7rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
             </div>
-            <div class="transition text-sm text-50">
+            <div class="transition text-xs text-50 mt-0.5">
                 {@html item.excerpt}
             </div>
         </a>
